@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kıtalar ve Ülkeler - Coğrafya Ustası</title>
+    <style>
+        :root {
+            --europe: #3498db;
+            --asia: #f1c40f;
+            --africa: #e67e22;
+            --america: #2ecc71;
+            --bg: #f5f6fa;
+            --text: #2f3640;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        .instructions {
+            font-size: 1.1rem;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            width: 100%;
+            max-width: 1100px;
+            align-items: center;
+        }
+
+        .country-pool {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            min-height: 100px;
+        }
+
+        .country-card {
+            background: white;
+            border: 2px solid #dcdde1;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1.1rem;
+            cursor: grab;
+            transition: all 0.2s;
+            user-select: none;
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .country-card:hover {
+            border-color: #3498db;
+            transform: scale(1.05);
+        }
+
+        .continents {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px;
+            width: 100%;
+        }
+
+        @media (max-width: 800px) {
+            .continents {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .continent-bin {
+            min-height: 250px;
+            background: white;
+            border-radius: 15px;
+            border: 4px solid #eee;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+
+        .continent-bin.hover {
+            background: #f0f7ff;
+            border-color: #3498db;
+        }
+
+        .continent-title {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+        }
+
+        #bin-europe {
+            border-top: 10px solid var(--europe);
+            color: var(--europe);
+        }
+
+        #bin-asia {
+            border-top: 10px solid var(--asia);
+            color: var(--asia);
+        }
+
+        #bin-africa {
+            border-top: 10px solid var(--africa);
+            color: var(--africa);
+        }
+
+        #bin-america {
+            border-top: 10px solid var(--america);
+            color: var(--america);
+        }
+
+        .list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .placed-country {
+            background: #f1f2f6;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            color: #2f3640;
+            border-left: 4px solid #ccc;
+        }
+
+        #feedback {
+            margin-top: 25px;
+            font-size: 1.4rem;
+            font-weight: bold;
+            height: 2.5rem;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 30px;
+            background: #2f3640;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Coğrafya Ustası: Kıtalar ve Ülkeler</h1>
+    <p class="instructions">Ülkelerin İngilizce/Türkçe isimlerini doğru kıtalara sürükle!</p>
+
+    <div class="game-area">
+        <div class="country-pool" id="pool">
+            <!-- Countries -->
+        </div>
+
+        <div class="continents">
+            <div class="continent-bin" id="bin-europe" data-continent="europe">
+                <div class="continent-title">Europe (Avrupa)</div>
+                <div class="list"></div>
+            </div>
+            <div class="continent-bin" id="bin-asia" data-continent="asia">
+                <div class="continent-title">Asia (Asya)</div>
+                <div class="list"></div>
+            </div>
+            <div class="continent-bin" id="bin-africa" data-continent="africa">
+                <div class="continent-title">Africa (Afrika)</div>
+                <div class="list"></div>
+            </div>
+            <div class="continent-bin" id="bin-america" data-continent="america">
+                <div class="continent-title">Americas (Amerika)</div>
+                <div class="list"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="feedback"></div>
+    <button onclick="location.reload()">Kıtayı Değiştir (Yenile)</button>
+
+    <script>
+        const countries = [
+            { name: "Germany", continent: "europe", flag: "🇩🇪" },
+            { name: "France", continent: "europe", flag: "🇫🇷" },
+            { name: "Italy", continent: "europe", flag: "🇮🇹" },
+            { name: "China", continent: "asia", flag: "🇨🇳" },
+            { name: "Japan", continent: "asia", flag: "🇯🇵" },
+            { name: "South Korea", continent: "asia", flag: "🇰🇷" },
+            { name: "Egypt", continent: "africa", flag: "🇪🇬" },
+            { name: "Nigeria", continent: "africa", flag: "🇳🇬" },
+            { name: "Kenya", continent: "africa", flag: "🇰🇪" },
+            { name: "Brazil", continent: "america", flag: "🇧🇷" },
+            { name: "Canada", continent: "america", flag: "🇨🇦" },
+            { name: "Mexico", continent: "america", flag: "🇲🇽" }
+        ];
+
+        const pool = document.getElementById('pool');
+        const bins = document.querySelectorAll('.continent-bin');
+        const feedback = document.getElementById('feedback');
+        let solved = 0;
+        let total = 10;
+
+        function init() {
+            const shuffled = countries.sort(() => 0.5 - Math.random()).slice(0, 10);
+            shuffled.forEach((c, i) => {
+                const el = document.createElement('div');
+                el.className = 'country-card';
+                el.innerText = `${c.flag} ${c.name}`;
+                el.draggable = true;
+                el.id = `c-${i}`;
+                el.dataset.continent = c.continent;
+
+                el.addEventListener('dragstart', e => {
+                    e.dataTransfer.setData('id', el.id);
+                    e.dataTransfer.setData('continent', c.continent);
+                });
+
+                pool.appendChild(el);
+            });
+            total = shuffled.length;
+        }
+
+        bins.forEach(bin => {
+            bin.addEventListener('dragover', e => {
+                e.preventDefault();
+                bin.classList.add('hover');
+            });
+
+            bin.addEventListener('dragleave', () => {
+                bin.classList.remove('hover');
+            });
+
+            bin.addEventListener('drop', e => {
+                e.preventDefault();
+                bin.classList.remove('hover');
+
+                const continent = e.dataTransfer.getData('continent');
+                const id = e.dataTransfer.getData('id');
+                const binContinent = bin.dataset.continent;
+
+                if (continent === binContinent) {
+                    const card = document.getElementById(id);
+                    const item = document.createElement('div');
+                    item.className = 'placed-country';
+                    item.innerText = card.innerText;
+                    item.style.borderLeftColor = `var(--${continent})`;
+
+                    bin.querySelector('.list').appendChild(item);
+                    card.remove();
+                    solved++;
+
+                    feedback.innerText = "Doğru Kıta! 🌐";
+                    feedback.style.color = "#27ae60";
+
+                    if (solved === total) {
+                        feedback.innerText = "Dünya Turu Tamamlandı! Coğrafya Bilgin Harika. 🌎🚩🏆";
+                    }
+                } else {
+                    const countryName = document.getElementById(id).innerText;
+                    feedback.innerText = `Hata! ${countryName} bu kıtada değil. ❌`;
+                    feedback.style.color = "#e74c3c";
+                    setTimeout(() => feedback.innerText = "", 1500);
+                }
+            });
+        });
+
+        init();
+    </script>
+</body>
+
+</html>
